@@ -25,7 +25,7 @@ Z komputera, w katalogu repozytorium:
 
 ```bash
 ssh decode@192.168.0.47 'mkdir -p /tmp/ezosmezo-setup'
-scp deploy/pi/install.sh deploy/pi/*.service deploy/pi/*.timer decode@192.168.0.47:/tmp/ezosmezo-setup/
+scp deploy/pi/install.sh deploy/pi/*.service deploy/pi/*.timer deploy/pi/Caddyfile decode@192.168.0.47:/tmp/ezosmezo-setup/
 ssh decode@192.168.0.47 'sudo /tmp/ezosmezo-setup/install.sh'
 ```
 
@@ -55,7 +55,7 @@ curl -I http://localhost:3010/pl
 
 ## 3. Wystawienie do internetu
 
-### Wariant A: Cloudflare Tunnel (zalecany)
+### Wariant A: Cloudflare Tunnel
 
 Nie otwiera żadnych portów w routerze i nie zależy od publicznego IP.
 
@@ -66,9 +66,24 @@ Nie otwiera żadnych portów w routerze i nie zależy od publicznego IP.
 
 Zużycie cloudflared: ok. 30–40 MB RAM.
 
-### Wariant B: przekierowanie portu w routerze
+### Wariant B: przekierowanie portu w routerze + Caddy (wybrany)
 
-Wymaga stałego publicznego IP w domu. W home.pl rekord `A` `ezosmezo` → IP domu, w routerze przekierowanie 80 i 443 na Pi, na Pi serwer Caddy z automatycznym certyfikatem Let's Encrypt jako proxy do `localhost:3010`. Prostsze w DNS, ale otwiera domową sieć na ruch z internetu.
+Wymaga stałego publicznego IP w domu (albo dynamicznego, które rzadko się zmienia, plus aktualizacja rekordu przy zmianie) i braku CGNAT u operatora.
+
+1. **Sprawdź IP.** Adres WAN w panelu routera musi być taki sam jak ten z `curl -4 ifconfig.me`. Jeśli router pokazuje 100.64.x.x–100.127.x.x albo 10.x/172.16–31.x/192.168.x, operator stosuje CGNAT i przekierowanie nie zadziała.
+2. **Router.** Stały adres DHCP dla Pi (192.168.0.47) i przekierowanie TCP 80 i 443 na ten adres. Port 80 jest potrzebny do wystawienia certyfikatu i przekierowania na HTTPS.
+3. **home.pl.** Rekord `A` dla `ezosmezo` (czyli `ezosmezo.fuck-it.pl`) wskazujący na publiczne IP domu, TTL 300–3600. Reszta domeny i poczta bez zmian.
+4. **Caddy na Pi** (ok. 30–40 MB RAM):
+
+   ```bash
+   sudo apt install -y caddy
+   sudo install -m 644 /tmp/ezosmezo-setup/Caddyfile /etc/caddy/Caddyfile
+   sudo systemctl reload caddy
+   ```
+
+   Caddy sam pobierze certyfikat Let's Encrypt, gdy DNS i porty będą gotowe (`journalctl -u caddy -f`).
+
+Otwarte z internetu są wtedy tylko 80 i 443 do Caddy; aplikacja dalej słucha wyłącznie na `localhost:3010`. Przy okazji warto wyłączyć logowanie hasłem po SSH i sprawdzić, czy panel na porcie 8787 nie jest dostępny z zewnątrz.
 
 ## Kopie zapasowe
 
