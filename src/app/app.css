@@ -73,7 +73,7 @@
   --h2: clamp(38px, 5vw, 56px);
   --h3: 34px;
 
-  --card-bg: #0f0f0e;
+  --card-bg: transparent;
   --card-ink: #edeae3;
   --card-frame: #edeae3;
   --card-frame-inner: #edeae3;
@@ -770,10 +770,7 @@ em {
 [data-theme="ink"] .tcard--back .tcard__pattern {
   fill: url(#tcard-hatch);
 }
-.tcard.is-reversed .tcard__ink,
-.tcard.is-reversed .tcard__numeral,
-.tcard.is-reversed .tcard__name,
-.tcard.is-reversed .tcard__rule {
+.tcard.is-reversed .tcard__ink {
   transform: rotate(180deg);
   transform-origin: 60px 100px;
 }
@@ -1413,6 +1410,11 @@ em {
 [data-theme="ink"] .spread__slot .cardframe {
   max-width: 170px;
   width: 100%;
+  transform: none;
+}
+[data-theme="ink"] .tcard--back .tcard__bg,
+[data-theme="ink"] .tcard__medallion {
+  fill: var(--bg);
 }
 @media (max-width: 720px) {
   [data-theme="ink"] .spread__slot {
