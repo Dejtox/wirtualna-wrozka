@@ -85,6 +85,17 @@ Wymaga stałego publicznego IP w domu (albo dynamicznego, które rzadko się zmi
 
 Otwarte z internetu są wtedy tylko 80 i 443 do Caddy; aplikacja dalej słucha wyłącznie na `localhost:3010`. Przy okazji warto wyłączyć logowanie hasłem po SSH i sprawdzić, czy panel na porcie 8787 nie jest dostępny z zewnątrz.
 
+### Wariant C: tylko IPv6 + Caddy (wybrany)
+
+Łącze Play działa w trybie DS-Lite: router ma WAN `192.0.0.2`, czyli nie ma własnego publicznego IPv4 i przekierowanie portów IPv4 nie zadziała. Pi ma za to publiczny adres IPv6, więc strona może być dostępna pod rekordem `AAAA`. **Ograniczenie:** otworzy się tylko u osób, które mają IPv6 (w Polsce mniej więcej co trzecia–druga osoba, zależnie od operatora); reszta zobaczy błąd połączenia.
+
+1. **Stały adres IPv6 Pi.** Odczyt: `ip -6 addr show scope global`. Adres tymczasowy (privacy) się zmienia, dlatego używamy stałego (bez `temporary`). Jeśli Play zmienia prefiks, rekord trzeba zaktualizować.
+2. **Router (Play Box).** W ustawieniach zapory IPv6 reguła przepuszczająca TCP 80 i 443 tylko do adresu IPv6 Pi. Nie włączać DMZ ani otwierania wszystkich portów: na Pi słuchają też SSH (22), rpcbind (111) i panel (8787).
+3. **home.pl.** Rekord `AAAA` dla `ezosmezo` wskazujący na adres IPv6 Pi. Bez rekordu `A`.
+4. **Caddy na Pi** jak w wariancie B (`apt install caddy`, plik `deploy/pi/Caddyfile`). Let's Encrypt sprawdza domenę także po IPv6, więc certyfikat wystawi się sam.
+
+Przejście później na Cloudflare Tunnel (wariant A) albo publiczne IPv4 nie wymaga zmian w aplikacji.
+
 ## Kopie zapasowe
 
 `ezosmezo-backup.timer` codziennie robi spójną kopię bazy (także w trakcie działania aplikacji) i trzyma 14 ostatnich. Kopie leżą na tej samej karcie, więc warto je dodatkowo ściągać na inny komputer, np.:
