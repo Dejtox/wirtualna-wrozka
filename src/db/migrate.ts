@@ -1,17 +1,8 @@
-import { drizzle } from "drizzle-orm/postgres-js";
-import { migrate } from "drizzle-orm/postgres-js/migrator";
-import postgres from "postgres";
+import { drizzle } from "drizzle-orm/better-sqlite3";
+import { migrate } from "drizzle-orm/better-sqlite3/migrator";
+import { databasePath, openDatabase } from "./connection";
 
-async function main() {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL is not set");
-  const client = postgres(url, { max: 1 });
-  await migrate(drizzle(client), { migrationsFolder: "./drizzle" });
-  await client.end();
-  console.log("Migrations applied");
-}
-
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+const sqlite = openDatabase();
+migrate(drizzle(sqlite), { migrationsFolder: "./drizzle" });
+sqlite.close();
+console.log(`Migrations applied to ${databasePath()}`);

@@ -14,18 +14,17 @@ Wszystkie teksty kart, odpowiedzi kuli i horoskopów są napisane dla tego proje
 
 ## Stack
 
-Next.js 16 (App Router, Server Actions) · TypeScript · PostgreSQL + Drizzle ORM · Auth.js (e-mail i hasło, opcjonalnie Google) · next-intl (`/pl`, `/en`) · własny CSS z tokenami motywów · Vitest + Playwright · Docker.
+Next.js 16 (App Router, Server Actions) · TypeScript · SQLite (better-sqlite3) + Drizzle ORM · Auth.js (e-mail i hasło, opcjonalnie Google) · next-intl (`/pl`, `/en`) · własny CSS z tokenami motywów · Vitest + Playwright · systemd (Raspberry Pi) lub opcjonalnie Docker.
 
 ## Uruchomienie lokalne
 
 ```bash
 cp .env.example .env.local      # uzupełnij AUTH_SECRET (openssl rand -base64 32)
 npm install
-npm run db:migrate              # wymaga działającego PostgreSQL z DATABASE_URL
-npm run dev                     # http://localhost:3000/ezosmezo
+npm run dev                     # http://localhost:3000/ezosmezo, baza powstaje sama w ./data/wrozka.db
 ```
 
-Aplikacja działa pod ścieżką z `BASE_PATH` (domyślnie `/ezosmezo`, docelowo `fuck-it.pl/ezosmezo`). Pusta wartość oznacza katalog główny domeny. To ustawienie czasu budowania.
+Aplikacja działa pod ścieżką z `BASE_PATH` (domyślnie `/ezosmezo`; paczka na Pi budowana jest bez ścieżki, pod subdomenę `ezosmezo.fuck-it.pl`). Pusta wartość oznacza katalog główny domeny. To ustawienie czasu budowania.
 
 ## Skrypty
 
@@ -37,11 +36,12 @@ Aplikacja działa pod ścieżką z `BASE_PATH` (domyślnie `/ezosmezo`, docelowo
 | `npm run e2e` | testy w przeglądarce na buildzie produkcyjnym |
 | `npm run lint` / `npm run typecheck` | ESLint i TypeScript |
 | `npm run db:generate` | nowa migracja po zmianie `src/db/schema.ts` |
-| `npm run db:migrate` | zastosowanie migracji |
+| `npm run db:migrate` | zastosowanie migracji (serwer robi to też sam przy starcie) |
+| `scripts/package.sh` | samodzielna paczka do wgrania na serwer (`dist/*.tar.gz`) |
 
 ## Wdrożenie
 
-Obraz Dockera buduje się na amd64 i arm64, więc działa też na Raspberry Pi. Instrukcja krok po kroku: [docs/deploy-raspberry-pi.md](docs/deploy-raspberry-pi.md).
+Na Raspberry Pi aplikacja działa bez Dockera, jako usługa systemd z prywatnym Node i plikiem SQLite. Instrukcja krok po kroku: [docs/deploy-raspberry-pi.md](docs/deploy-raspberry-pi.md).
 
 ## Struktura
 
@@ -52,7 +52,8 @@ src/
   content/             78 kart, kula, zodiak, pule zdań horoskopu, regulamin (PL/EN)
   lib/divination/      losowanie (CSPRNG), interpretacje, horoskop
   lib/actions/         Server Actions: logowanie, wróżby, konto, ulubione
-  db/                  schemat Drizzle i migrator
+  db/                  schemat Drizzle, połączenie SQLite, migrator
+deploy/pi/              usługa systemd, kopia zapasowa, skrypty instalacji i wdrożenia
 messages/              teksty interfejsu PL/EN
 drizzle/               migracje SQL
 ```

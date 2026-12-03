@@ -14,6 +14,15 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_BASE_PATH: basePath,
   },
   poweredByHeader: false,
+  // The standalone bundle must run on a Raspberry Pi even when it is built on
+  // another machine: ship the arm64 SQLite binary and the SQL migrations too.
+  outputFileTracingIncludes: {
+    "/**": [
+      "./node_modules/better-sqlite3/prebuilds/linux-arm64.node",
+      "./node_modules/better-sqlite3/prebuilds/linux-x64.node",
+      "./drizzle/**/*",
+    ],
+  },
 };
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");

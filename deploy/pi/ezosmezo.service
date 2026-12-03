@@ -1,0 +1,46 @@
+# Wirtualna Wróżka on a Raspberry Pi: plain Node, no Docker.
+# Installed by deploy/pi/install.sh to /etc/systemd/system/ezosmezo.service
+[Unit]
+Description=Wirtualna Wrozka (ezosmezo)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ezosmezo
+Group=ezosmezo
+WorkingDirectory=/opt/ezosmezo/current
+EnvironmentFile=/etc/ezosmezo/ezosmezo.env
+Environment=NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+Environment=DATABASE_PATH=/opt/ezosmezo/data/wrozka.db
+# "localhost" keeps the port off the network. Do not use 127.0.0.1 here:
+# Next 16 then proxies its own locale rewrites back to itself in a loop.
+Environment=HOSTNAME=localhost PORT=3010
+# The kernel on this Pi runs with cgroup_disable=memory, so MemoryMax below
+# would be ignored; the V8 heap cap is what actually bounds memory.
+Environment=NODE_OPTIONS=--max-old-space-size=192
+ExecStart=/opt/ezosmezo/node/bin/node server.js
+Restart=always
+RestartSec=5
+
+# Be a polite neighbour to the bots already running on this Pi
+Nice=10
+CPUQuota=100%
+MemoryHigh=300M
+MemoryMax=400M
+
+# Hardening: the app can write only to its data folder
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ReadWritePaths=/opt/ezosmezo/data
+
+[Install]
+WantedBy=multi-user.target

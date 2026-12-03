@@ -1,34 +1,15 @@
-# Production stack for a single machine (e.g. a Raspberry Pi 4/5, 64-bit OS).
-#   cp .env.example .env   # fill in AUTH_SECRET, POSTGRES_PASSWORD, ...
+# Optional: the app in a container, data in the "data" volume.
+#   cp .env.example .env   # fill in AUTH_SECRET, AUTH_URL
 #   docker compose up -d --build
 # With a Cloudflare Tunnel:  docker compose --profile tunnel up -d --build
 services:
-  db:
-    image: postgres:16-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: wrozka
-      POSTGRES_USER: wrozka
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U wrozka -d wrozka"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
-
   app:
     build:
       context: .
       args:
-        BASE_PATH: ${BASE_PATH:-/ezosmezo}
+        BASE_PATH: ${BASE_PATH:-}
     restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
     environment:
-      DATABASE_URL: postgres://wrozka:${POSTGRES_PASSWORD}@db:5432/wrozka
       AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
       AUTH_URL: ${AUTH_URL:-}
       AUTH_TRUST_HOST: "true"
@@ -36,10 +17,11 @@ services:
       AUTH_GOOGLE_SECRET: ${AUTH_GOOGLE_SECRET:-}
       DAILY_READING_LIMIT: ${DAILY_READING_LIMIT:-10}
       APP_TIME_ZONE: ${APP_TIME_ZONE:-Europe/Warsaw}
+    volumes:
+      - data:/data
     ports:
       - "127.0.0.1:3000:3000"
 
-  # Optional: exposes the app to the internet without opening router ports.
   tunnel:
     image: cloudflare/cloudflared:latest
     profiles: ["tunnel"]
@@ -51,4 +33,4 @@ services:
       - app
 
 volumes:
-  pgdata:
+  data:

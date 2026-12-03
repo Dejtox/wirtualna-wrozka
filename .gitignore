@@ -44,3 +44,7 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 !.env.example
+
+# local SQLite database and packaged releases
+/data/
+/dist/
