@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily backup of the Wirtualna Wrozka database
+
+[Timer]
+OnCalendar=*-*-* 03:30
+RandomizedDelaySec=20m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

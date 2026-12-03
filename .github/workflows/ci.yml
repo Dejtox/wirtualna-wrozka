@@ -8,18 +8,8 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: wrozka
-          POSTGRES_PASSWORD: wrozka
-          POSTGRES_DB: wrozka
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U wrozka" --health-interval 5s --health-timeout 3s --health-retries 20
     env:
-      DATABASE_URL: postgres://wrozka:wrozka@localhost:5432/wrozka
+      DATABASE_PATH: ./data/ci.db
       AUTH_SECRET: ci-only-secret-not-used-anywhere-else
       AUTH_TRUST_HOST: "true"
       BASE_PATH: /ezosmezo
@@ -33,7 +23,26 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - run: npm run db:migrate
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e -- --trace off
+
+  # Ready-to-copy bundle for the Raspberry Pi (runs on any 64-bit Linux with Node 22+).
+  package:
+    needs: check
+    runs-on: ubuntu-latest
+    env:
+      BASE_PATH: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: scripts/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ezosmezo-release
+          path: dist/*.tar.gz
+          retention-days: 14

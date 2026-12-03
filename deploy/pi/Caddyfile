@@ -1,0 +1,19 @@
+# Caddy in front of the app: HTTPS with an automatic Let's Encrypt certificate.
+# Installed to /etc/caddy/Caddyfile. Needs ports 80 and 443 forwarded to the Pi
+# and an A record ezosmezo.fuck-it.pl -> the home public IP.
+ezosmezo.fuck-it.pl {
+	encode zstd gzip
+	reverse_proxy localhost:3010
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	log {
+		output file /var/log/caddy/ezosmezo.log {
+			roll_size 5MiB
+			roll_keep 3
+		}
+	}
+}

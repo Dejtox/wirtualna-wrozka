@@ -1,0 +1,16 @@
+[Unit]
+Description=Daily backup of the Wirtualna Wrozka database
+
+[Service]
+Type=oneshot
+User=ezosmezo
+Group=ezosmezo
+WorkingDirectory=/opt/ezosmezo/current
+Nice=19
+IOSchedulingClass=idle
+ExecStart=/opt/ezosmezo/node/bin/node backup.mjs /opt/ezosmezo/data/wrozka.db /opt/ezosmezo/backups 14
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/opt/ezosmezo/data /opt/ezosmezo/backups
